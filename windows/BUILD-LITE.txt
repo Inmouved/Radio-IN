@@ -1,10 +1,11 @@
-Radio IN — 1.0
+Radio IN — 1.1
 
 Le script build-lite.ps1 est la compilation sans téléchargement de dépendances
 utilisée pour les versions livrées. Il utilise le compilateur C# du SDK .NET 8,
 les assemblies .NET Framework de Windows et les bibliothèques VLC installées.
+Le SDK Windows 10 ou 11 fournit Windows.winmd pour les commandes multimédias.
 Les chemins du SDK et de VLC sont définis dans ce script.
-La version Windows est générée dans outputs/windows/1.0.
+La version Windows est générée dans outputs/windows/1.1.
 Commande : powershell -NoProfile -File build-lite.ps1
 
 Le lecteur cible .NET Framework 4.8 en 64 bits. Le SDK n'est pas requis sur le
@@ -15,7 +16,7 @@ Le projet RadioIN.csproj permet aussi une compilation SDK classique avec les
 assemblies de référence .NET Framework 4.8 installées. Les DLL et modules VLC
 doivent ensuite être copiés à côté du programme (voir la liste dans le script).
 
-Diagnostics disponibles : --drag-test, --beta14-test, --beta13-test, --beta12-test, --update-test,
+Diagnostics disponibles : --live-features-test, --drag-test, --beta14-test, --beta13-test, --beta12-test, --update-test,
 --queue-live-test, --volume-test, --public-test, --scroll-test, --startup-test 0/1/2/3, --icon-test, --beta-test,
 --features-test, --layout-test, --self-test.
 --startup-test 2 --catalogue-failure-test simule un catalogue indisponible.

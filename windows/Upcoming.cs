@@ -127,13 +127,14 @@ public partial class MainWindow
             upcoming = parsed; foreach (var row in parsed.Tracks) row.Artwork = queueArtCache.TryGetValue(row.Art,out var cached) ? cached : Icon;
             if (extraView == "queue") ExtraList.ItemsSource = parsed.Tracks;
             UpdateQueueStatus(); UpdateRequestTracking();
+            RenderLiveInfo(); AlertUpcomingFavorites();
             _ = LoadQueueArtwork(parsed,generation);
         } catch(Exception ex) {
             if (closed) return;
             queueError = "File indisponible. Réessayez dans quelques instants.";
             if (upcoming != null && DateTime.UtcNow - upcoming.UpdatedUtc <= TimeSpan.FromSeconds(90)) upcoming.Stale = true;
             else { upcoming = null; if (extraView == "queue") ExtraList.ItemsSource = null; }
-            LocalLog.Write("File des prochains titres",ex); UpdateQueueStatus(); UpdateRequestTracking();
+            LocalLog.Write("File des prochains titres",ex); RenderLiveInfo(); UpdateQueueStatus(); UpdateRequestTracking();
         } finally { queueLoading = false; if (!closed) RefreshQueue.IsEnabled = true; }
     }
     async Task LoadQueueArtwork(UpcomingSnapshot snapshot, int generation)

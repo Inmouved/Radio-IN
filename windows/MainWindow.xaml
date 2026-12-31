@@ -23,6 +23,21 @@
     <Border x:Name="PulseThree" Width="3" Height="10" Background="#9FD9CC" RenderTransformOrigin="0.5,1"><Border.RenderTransform><ScaleTransform ScaleY="0.3"/></Border.RenderTransform></Border>
    </StackPanel></DockPanel><local:MarqueeText x:Name="SongTitle" Text="Radio IN" Foreground="#F5F7FA" FontSize="17" FontWeight="SemiBold" Margin="0,3,0,2"/><TextBlock x:Name="Artist" Text="Connexion à la radio…" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis"/></StackPanel>
   </Grid>
+  <StackPanel x:Name="LiveInfo" Visibility="Collapsed">
+   <DockPanel x:Name="TrackProgress" Margin="0,8,0,0" Visibility="Collapsed" LastChildFill="True">
+    <TextBlock x:Name="ElapsedLabel" DockPanel.Dock="Left" Foreground="#CBD5E1" FontSize="11"/>
+    <TextBlock x:Name="RemainingLabel" DockPanel.Dock="Right" Foreground="#CBD5E1" FontSize="11"/>
+    <Grid x:Name="ProgressRail" Height="3" Margin="9,0" Background="#40566C87" VerticalAlignment="Center">
+     <Border x:Name="ProgressFill" Background="#A8DCD1" CornerRadius="1.5" RenderTransformOrigin="0,0.5">
+      <Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform>
+     </Border>
+    </Grid>
+   </DockPanel>
+   <DockPanel x:Name="NextRow" Margin="0,6,0,0" Visibility="Collapsed">
+    <TextBlock Text="ENSUITE" FontSize="10" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#9FD9CC" Margin="0,0,8,0"/>
+    <TextBlock x:Name="NextTrackLabel" TextTrimming="CharacterEllipsis" Foreground="#D7E1ED" FontSize="12"/>
+   </DockPanel>
+  </StackPanel>
   <DockPanel x:Name="AudioControls" Margin="0,16,0,12"><Button x:Name="Play" Content="▶  Écouter" Click="TogglePlay" Width="115" Background="#2F4B6E" Foreground="White"/><Button x:Name="MuteButton" Content="Son" ToolTip="Couper le son" Padding="7,6"/><Button x:Name="FavoriteButton" Content="♡" ToolTip="Ajouter le titre aux favoris (Ctrl+F)" Padding="9,6"/><Slider x:Name="Volume" Minimum="0" Maximum="1" Value="0.75" VerticalAlignment="Center" ValueChanged="VolumeChanged" ToolTip="Volume"/></DockPanel>
   <WrapPanel x:Name="Navigation"><Button x:Name="HistoryButton" Content="Historique" Click="ShowHistory" Visibility="Collapsed"/><Button x:Name="RequestButton" Content="Demander un titre" Click="ShowRequests"/><Button x:Name="UpcomingButton" Content="À venir" Padding="8,7"/><CheckBox x:Name="Pin" Content="Épingler" Foreground="#CBD5E1" VerticalAlignment="Center" Checked="PinChanged" Unchecked="PinChanged"/></WrapPanel>
   <Button x:Name="LargeUpcomingButton" Content="À venir" HorizontalAlignment="Left" Visibility="Collapsed"/>

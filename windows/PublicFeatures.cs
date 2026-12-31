@@ -166,6 +166,8 @@ public partial class MainWindow
     void ApplyBackup(Preferences settings)
     {
         settings.Favorites = preferences.Favorites.Concat(settings.Favorites).GroupBy(f => f.Id).Select(g => g.First()).ToList();
+        // An imported backup must never silently turn on sharing.
+        settings.DiscordMode = preferences.DiscordMode;
         var before = preferences; restoring = true;
         try {
             preferences = settings; Volume.Value = settings.Volume; Pin.IsChecked = settings.Pin;
@@ -178,6 +180,7 @@ public partial class MainWindow
             }
             SyncFavoriteButtons();
             ConfigureAutomaticUpdateTimer();
+            RefreshLiveFeatures();
         } catch { preferences = before; throw; }
         finally { restoring = false; }
         SavePreferences(); Status.Text = "Sauvegarde importée · favoris fusionnés.";

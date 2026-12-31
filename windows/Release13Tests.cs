@@ -273,7 +273,13 @@ public partial class MainWindow
             ToggleMute(); await WaitForVolume(35);
             if (Math.Abs(audio.VolumePercent - 35) > 1) throw new InvalidOperationException("Volume rétabli incorrect"); results.Add("Muet réel VLC : 0 %, puis rétablissement à 35 %.");
             ShowListeningArchive(); ArchivePeriod.SelectedIndex = 1; UpdateLayout(); SaveBetaPreview("beta13-session-live.png");
+            if (fadeGain != 1 || fadeTimer.IsEnabled) throw new InvalidOperationException("Fondu initial incomplet");
             TogglePlay(this,new RoutedEventArgs());
+            await Task.Delay(180);
+            if (!fadeTimer.IsEnabled || fadeGain <= 0 || fadeGain >= 1) throw new InvalidOperationException("Fondu de sortie absent");
+            await Task.Delay(650);
+            if (playing || audio.State == 3 || Volume.Value != .35) throw new InvalidOperationException("Arrêt progressif incomplet");
+            results.Add("Fondu de sortie et volume conservé validés.");
             results.Add("Aucune demande envoyée ; API publiques consultées en lecture seule.");
         } catch(Exception ex) { results.Add("ERROR: " + ex); Environment.ExitCode = 1; }
         File.WriteAllLines(Path.Combine(AppContext.BaseDirectory,"queue-live-test.txt"),results); Close();

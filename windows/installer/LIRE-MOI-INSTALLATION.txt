@@ -1,8 +1,20 @@
-RADIO IN — 1.0
+RADIO IN — 1.1
 Windows 10/11 64 bits ; .NET Framework 4.8 ou supérieur.
 Le moteur audio est inclus : aucune installation de VLC nécessaire.
 
 NOUVEAUTÉS
+- Dans Paramètres > Discord, choisissez la radio seule ou les informations
+  du morceau. Le partage est désactivé par défaut. Ouvrez Discord sur ce PC
+  et autorisez le partage d’activité pour afficher votre écoute sur votre profil.
+  La ligne de l’album affiche « En direct sur Radio IN » si le nom manque ou
+  reprend le titre du morceau.
+- Alerte de favoris dans la file via Paramètres > Notifications.
+- Progression et prochain morceau en Compact et en Large, réglables dans Apparence.
+- Panneau multimédia Windows et fondu de lecture dans Paramètres > Écoute.
+- Recherche sur Spotify, YouTube Music et Deezer dans le menu ⋯ ou via un clic
+  droit sur une ligne du catalogue ou des dernières diffusions.
+
+FONCTIONS DU LECTEUR
 - Paramètres regroupés par rubrique dans le menu ⋯.
 - Mon historique d’écoute propose toutes les écoutes ou la session en cours.
   Les Derniers titres diffusés restent visibles dans l’historique de la radio.
@@ -46,7 +58,7 @@ Ctrl+H : historique ; Ctrl+R : demandes ; Ctrl+N : notifications.
 Les touches Suivant/Précédent ne changent pas les titres d'une radio en direct.
 
 INSTALLATION
-Fermer Radio IN puis lancer RadioIN-1.0-Setup.exe. Installation pour
+Fermer Radio IN puis lancer RadioIN-1.1-Setup.exe. Installation pour
 le compte Windows courant, sans demande de droits administrateur.
 Dossier proposé : %LOCALAPPDATA%\Programs\Radio IN
 Raccourci menu Démarrer ; raccourci Bureau facultatif. L'installation n'active
@@ -54,7 +66,7 @@ pas le lancement avec Windows ; si déjà activé, son chemin est actualisé.
 La mise à jour conserve les favoris et réglages.
 
 VERSION PORTABLE
-Extraire tout RadioIN-1.0-Windows.zip dans un dossier accessible en écriture,
+Extraire tout RadioIN-1.1-Windows.zip dans un dossier accessible en écriture,
 puis lancer RadioIN.exe. Conserver les DLL et plugins avec le programme.
 
 MISES À JOUR

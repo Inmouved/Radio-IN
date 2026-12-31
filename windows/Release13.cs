@@ -163,7 +163,7 @@ public partial class MainWindow
         if (settingsWindow != null) { settingsWindow.Activate(); return; }
         var body = new StackPanel();
         var groups = new ComboBox {
-            ItemsSource = new[] { "Apparence", "Écoute", "Notifications", "Mises à jour", "Sauvegardes" },
+            ItemsSource = new[] { "Apparence", "Écoute", "Notifications", "Mises à jour", "Sauvegardes", "Discord" },
             SelectedIndex = 0, Margin = new Thickness(0,0,0,16)
         };
         System.Windows.Automation.AutomationProperties.SetName(groups, "Rubrique des paramètres");
@@ -172,7 +172,7 @@ public partial class MainWindow
         body.Children.Add(scroll);
         var feedback = new TextBlock { Foreground = Brushes.LightSteelBlue, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,0) };
         body.Children.Add(feedback);
-        var sections = Enumerable.Range(0, 5).Select(_ => new StackPanel()).ToArray();
+        var sections = Enumerable.Range(0, groups.Items.Count).Select(_ => new StackPanel()).ToArray();
         void Label(int group, string text) => sections[group].Children.Add(new TextBlock { Text = text, Foreground = Brushes.White });
         void Choose(string label, string[] choices, int selected, Action<int> change)
         {
@@ -206,6 +206,12 @@ public partial class MainWindow
         opacity.ValueChanged += (_, _) => { preferences.PlayerOpacity = opacity.Value; ApplyNativeOpacity(); SavePreferences(); };
         sections[0].Children.Add(opacity);
         Option(0, "Toujours visible", preferences.Pin, box => Pin.IsChecked = box.IsChecked);
+        Option(0, "Afficher la progression du morceau", preferences.ShowTrackProgress, box => {
+            preferences.ShowTrackProgress = box.IsChecked == true; RenderLiveInfo(); SavePreferences();
+        });
+        Option(0, "Afficher le prochain titre", preferences.ShowNextTrack, box => {
+            preferences.ShowNextTrack = box.IsChecked == true; RenderLiveInfo(); SavePreferences();
+        });
         bool launchWithWindows = false;
         try { launchWithWindows = !testMode && StartupRegistration.Enabled; }
         catch (Exception ex) { LocalLog.Write("Lecture démarrage Windows", ex); }
@@ -223,7 +229,16 @@ public partial class MainWindow
             ChangeMediaKeys(box.IsChecked == true); box.IsChecked = preferences.MediaKeys;
             feedback.Text = preferences.MediaKeys ? "" : "Les raccourcis du lecteur restent disponibles.";
         });
+        Option(1, "Fondu au démarrage et à l’arrêt", preferences.AudioFade, box => {
+            preferences.AudioFade = box.IsChecked == true; SavePreferences();
+        });
+        Option(1, "Afficher le lecteur multimédia Windows", preferences.WindowsControls, box => {
+            preferences.WindowsControls = box.IsChecked == true; RefreshLiveFeatures(); SavePreferences();
+        });
         Command(1, "Raccourcis clavier…", ShowShortcuts);
+        Option(2, "M’avertir quand un favori arrive dans la file", preferences.FavoriteAlerts, box => {
+            preferences.FavoriteAlerts = box.IsChecked == true; SavePreferences(); AlertUpcomingFavorites();
+        });
         Option(2, "M’avertir au changement de titre", preferences.Notifications, box => { preferences.Notifications = box.IsChecked == true; SavePreferences(); });
         Option(2, "M’avertir quand une demande est annoncée", preferences.RequestAlerts, box => { preferences.RequestAlerts = box.IsChecked == true; SavePreferences(); UpdateRequestTracking(); });
         Option(3, "Vérifier au démarrage et toutes les 30 minutes", preferences.CheckUpdatesOnStartup, async box => await SetAutomaticUpdates(box.IsChecked == true));
@@ -232,13 +247,14 @@ public partial class MainWindow
         Command(4, "Importer une sauvegarde…", ImportSettings);
         Command(4, "Restaurer des favoris…", ShowRestoreFavorites);
         Command(4, "Réinitialiser les réglages…", ConfirmResetSettings);
+        AddDiscordSettings(sections[5]);
         scroll.Content = sections[0];
         groups.SelectionChanged += (_, _) => {
             if (groups.SelectedIndex < 0) return;
             feedback.Text = ""; scroll.Content = sections[groups.SelectedIndex]; scroll.ScrollToTop();
         };
         settingsWindow = CreateInfoWindow("RADIO IN / PARAMÈTRES", body, 460);
-        settingsWindow.Closed += (_, _) => settingsWindow = null;
+        settingsWindow.Closed += (_, _) => { settingsWindow = null; discordStatus = null; };
         settingsWindow.Show();
     }
     void ShowShortcuts() => ShowStyledMessage("Raccourcis clavier",
@@ -248,7 +264,7 @@ public partial class MainWindow
         if (newsWindow != null) { newsWindow.Activate(); return; }
         preferences.LastSeenVersion = AppInfo.Version; SavePreferences();
         var body = new StackPanel(); body.Children.Add(new TextBlock { Text = AppInfo.Version, Foreground = Brushes.White, FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,12) });
-        body.Children.Add(new TextBlock { Text = "Les réglages sont regroupés dans Paramètres. Le cœur permet d’ajouter ou de retirer le titre en cours. Mon historique d’écoute regroupe toutes vos écoutes et la session en cours.", Foreground = Brushes.LightSteelBlue, TextWrapping = TextWrapping.Wrap });
+        body.Children.Add(new TextBlock { Text = "La progression et le prochain titre s’affichent en Compact et en Large. Retrouvez un morceau sur Spotify, YouTube Music ou Deezer depuis le menu ⋯. Dans Paramètres, choisissez vos alertes de favoris, le fondu audio, le lecteur Windows et le partage facultatif sur Discord.", Foreground = Brushes.LightSteelBlue, TextWrapping = TextWrapping.Wrap });
         var close = new Button { Content = "C’est parti", Margin = new Thickness(0,16,0,0) }; body.Children.Add(close);
         newsWindow = CreateInfoWindow("RADIO IN / NOUVEAUTÉS",body,490); close.Click += (_, _) => newsWindow?.Close(); newsWindow.Closed += (_, _) => newsWindow = null; newsWindow.Show();
     }

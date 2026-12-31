@@ -69,9 +69,17 @@ public partial class MainWindow
                 Content = new StringContent(Json(Release("windows-v1.4.1-beta"), Release("windows-v2.0.0")))
             }))) {
                 foreach (var version in new[] { new Version(1,4,1,0), new Version(1,4,2,0) })
-                    Check((await client.FindAsync(version, CancellationToken.None))?.Version == AppInfo.WindowsVersion,
+                    Check((await client.FindAsync(version, CancellationToken.None))?.Version == new Version(2,0,0,0),
                         "Migration vers la 1.0 stable depuis " + version);
-                Check(await client.FindAsync(AppInfo.WindowsVersion, CancellationToken.None) == null, "La version stable ignore sa propre publication");
+                Check(await client.FindAsync(new Version(2,0,0,0), CancellationToken.None) == null, "La version stable ignore sa propre publication");
+            }
+            using (var client = new UpdateClient(new UpdateTestHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) {
+                Content = new StringContent(Json(Release("windows-v2.0.0"), Release("windows-v2.1.0")))
+            }))) {
+                foreach (var version in new[] { new Version(2,0,0,0), new Version(2,0,1,0), new Version(2,0,2,0) })
+                    Check((await client.FindAsync(version, CancellationToken.None))?.Version == AppInfo.WindowsVersion,
+                        "Migration vers la 1.1 stable depuis " + version);
+                Check(await client.FindAsync(AppInfo.WindowsVersion, CancellationToken.None) == null, "La 1.1 ignore sa propre publication");
             }
             using (var client = new UpdateClient(new UpdateTestHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Json(Release("windows-v1.0.0-beta"), Release("windows-v1.1.0-beta"))) }))) Check(await client.FindAsync(AppInfo.WindowsVersion, CancellationToken.None) == null, "Aucune réinstallation de version identique ou antérieure");
             using (var client = new UpdateClient(new UpdateTestHandler(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)))) await Rejected(async () => { await client.FindAsync(AppInfo.WindowsVersion, CancellationToken.None); }, "Limite GitHub gérée");
@@ -99,7 +107,7 @@ public partial class MainWindow
                 UpdateClient.VerifyInstaller(paddedSetup, new UpdateRelease { Version = new Version(1,1,0,1), Sha256 = TestHash(File.ReadAllBytes(paddedSetup)) });
                 Check(true, "Installateur publié avec nom complété par des espaces accepté par le contrôle corrigé");
             }
-                string compatibleSetup = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "RadioIN-1.0-Setup.exe"));
+                string compatibleSetup = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "RadioIN-1.1-Setup.exe"));
             if (File.Exists(compatibleSetup)) {
                 var actual = System.Diagnostics.FileVersionInfo.GetVersionInfo(compatibleSetup);
                 Check(actual.ProductName == "Radio IN", "Nom du nouvel installateur compatible avec la comparaison stricte de Bêta 1.1");

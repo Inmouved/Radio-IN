@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     List<Track> history = new();
     bool playing, refreshing, requesting, loading, closed, sending;
     int page = 1, pages = 1, generation;
-    string query = "", artUrl = "";
+    string query = "", artUrl = "", currentAlbum = "";
     int displayMode, design;
     string[] designs = { "Actuel", "Sombre", "Flamme", "Vert", "Bleu", "Auto" };
     string[] modes = { "Compact", "Réduit", "Large", "Pochette" };
@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         InitializeBetaFeatures();
         InitializeRelease13();
         InitializeRelease14();
+        InitializeLiveFeatures();
         if (Environment.GetCommandLineArgs().Contains("--layout-test")) Loaded += async (_, _) => {
             var results = new List<string>();
             try {
@@ -120,12 +121,18 @@ public partial class MainWindow : Window
             CoverTitle.Text = SongTitle.Text; CoverArtist.Text = Artist.Text;
             SongTitle.ToolTip = CoverTitle.ToolTip = SongTitle.Text + " — " + Artist.Text;
             currentSongId = S(song, "id");
+            currentAlbum = S(song, "album");
             currentPlayedAt = root.GetProperty("now_playing").TryGetProperty("played_at", out var began) ? began.GetInt64() : 0;
+            ReadTrackTiming(root.GetProperty("now_playing"));
             SyncFavoriteButtons();
             ReducedSong.Text = SongTitle.Text;
             ReducedSong.ToolTip = Artist.Text + " — " + SongTitle.Text;
             var url = S(song, "art");
-            if (url != artUrl) { artUrl = url; await LoadArtwork(url); }
+            bool artChanged = url != artUrl;
+            if (artChanged) mediaArtwork = null;
+            artUrl = url;
+            RefreshLiveFeatures();
+            if (artChanged) await LoadArtwork(url);
             if (closed) return;
             NotifyTrack(currentSongId); CaptureSession();
             history = root.GetProperty("song_history").EnumerateArray().Select(e => {
@@ -144,19 +151,19 @@ public partial class MainWindow : Window
     void TogglePlay(object sender, RoutedEventArgs e)
     {
         if (audio == null) return;
-        if (playing) { playing = false; retryAt = null; reconnectAttempts = 0; audio.Stop(); UpdateListeningAnimation(false); Play.Content = "▶  Écouter"; UpdateConnection("Lecture arrêtée"); }
-        else try { playing = true; retryAt = null; audio.Play(Origin + "/listen/radio_in/radio.mp3"); ApplyEffectiveVolume(); connecting = progressAt = DateTime.UtcNow; lastAudioTime = 0; Play.Content = "■  Arrêter"; UpdateConnection("Connexion au direct…"); }
+        if (playing) { playing = false; retryAt = null; reconnectAttempts = 0; BeginStop(); UpdateListeningAnimation(false); Play.Content = "▶  Écouter"; UpdateConnection("Lecture arrêtée"); }
+        else try { playing = true; retryAt = null; StartStream(); Play.Content = "■  Arrêter"; UpdateConnection("Connexion au direct…"); }
         catch (Exception ex) { LocalLog.Write("Lancement du flux audio", ex); ScheduleReconnect(); }
     }
     void CheckAudio()
     {
-        TickBetaFeatures(); TickUpcoming(); UpdateConnectionBadge();
+        TickBetaFeatures(); TickUpcoming(); UpdateConnectionBadge(); RefreshLiveFeatures();
         UpdateListeningAnimation();
         if (TickSleep() || !playing || audio == null) return;
         if (retryAt.HasValue) {
             if (DateTime.UtcNow < retryAt.Value) return;
             retryAt = null;
-            try { audio.Play(Origin + "/listen/radio_in/radio.mp3"); ApplyEffectiveVolume(); connecting = progressAt = DateTime.UtcNow; lastAudioTime = 0; } catch { ScheduleReconnect(); }
+            try { StartStream(); } catch { ScheduleReconnect(); }
             return;
         }
         if (audio.State == 3) {
@@ -210,6 +217,7 @@ public partial class MainWindow : Window
         if (changing) RememberModePosition();
         CloseExtraPanel();
         displayMode = mode; generation++; loading = false;
+        RenderLiveInfo();
         ModeButton.Content = modes[mode] + " ▾";
         Width = mode == 2 ? 860 : 440;
         ArtRow.Visibility = AudioControls.Visibility = Status.Visibility = mode == 1 || mode == 3 ? Visibility.Collapsed : Visibility.Visible;

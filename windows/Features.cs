@@ -121,6 +121,12 @@ public partial class MainWindow
         public double? Left { get; set; }
         public double? Top { get; set; }
         public Dictionary<string, ModePosition> ModePositions { get; set; } = new();
+        public bool FavoriteAlerts { get; set; }
+        public bool ShowNextTrack { get; set; } = true;
+        public bool ShowTrackProgress { get; set; } = true;
+        public bool AudioFade { get; set; } = true;
+        public bool WindowsControls { get; set; } = true;
+        public int DiscordMode { get; set; }
         public bool RequestAlerts { get; set; }
         public bool Pin { get; set; }
         public bool Notifications { get; set; }
@@ -293,6 +299,7 @@ public partial class MainWindow
         Add("Mes favoris…", ShowFavorites);
         Add("Mes demandes…", ShowMyRequests);
         Add("Copier le titre et le lien", CopyCurrentTrack);
+        menu.Items.Add(MusicSearchMenu(() => (Artist.Text, SongTitle.Text)));
         var sleep = new MenuItem { Header = sleepUntil.HasValue ? "Minuterie : " + Math.Ceiling((sleepUntil.Value - DateTime.UtcNow).TotalMinutes) + " min restantes" : "Minuterie de sommeil" };
         foreach (int minutes in new[] { 15, 30, 60, 0 }) {
             var item = new MenuItem { Header = minutes == 0 ? "Désactiver" : minutes + " minutes" };
@@ -402,7 +409,7 @@ public partial class MainWindow
     bool TickSleep()
     {
         if (!sleepUntil.HasValue || DateTime.UtcNow < sleepUntil.Value) return false;
-        sleepUntil = null; sleepGain = 1; retryAt = null; playing = false; audio?.Stop(); UpdateListeningAnimation(false); Play.Content = "▶  Écouter"; Status.Text = "Lecture arrêtée par la minuterie."; return true;
+        sleepUntil = null; sleepGain = 1; retryAt = null; playing = false; FinishStop(); UpdateListeningAnimation(false); Play.Content = "▶  Écouter"; Status.Text = "Lecture arrêtée par la minuterie."; return true;
     }
     void NotifyTrack(string id)
     {
@@ -431,6 +438,7 @@ public partial class MainWindow
             var bytes = await client.GetByteArrayAsync(url);
             if (closed || url != artUrl) return;
             var image = new BitmapImage(); image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad; image.DecodePixelWidth = 600; image.StreamSource = new MemoryStream(bytes); image.EndInit(); image.Freeze();
+            mediaArtwork = bytes;
             TransitionArtwork(image);
             var small = new TransformedBitmap(image, new ScaleTransform(24.0 / image.PixelWidth, 24.0 / image.PixelHeight));
             var pixels = new FormatConvertedBitmap(small, PixelFormats.Bgra32, null, 0); byte[] data = new byte[pixels.PixelWidth * pixels.PixelHeight * 4]; pixels.CopyPixels(data, pixels.PixelWidth * 4, 0);
@@ -442,7 +450,7 @@ public partial class MainWindow
     }
     void ScheduleReconnect()
     {
-        audio?.Stop(); UpdateListeningAnimation(false); reconnectAttempts++; retryAt = DateTime.UtcNow.AddSeconds(Math.Min(30, 3 * Math.Pow(2, Math.Min(4, reconnectAttempts - 1))));
+        FinishStop(); UpdateListeningAnimation(false); reconnectAttempts++; retryAt = DateTime.UtcNow.AddSeconds(Math.Min(30, 3 * Math.Pow(2, Math.Min(4, reconnectAttempts - 1))));
         UpdateConnection(!NetworkInterfaceAvailable() ? "Aucune connexion réseau · reconnexion automatique…" : !metadataOnline ? "Radio inaccessible · reconnexion automatique…" : "Flux interrompu · reconnexion automatique…"); RetryNow.Visibility = Visibility.Visible; Play.Content = "■  Arrêter";
         LocalLog.Write("Reconnexion audio, tentative " + reconnectAttempts);
     }

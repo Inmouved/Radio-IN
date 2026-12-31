@@ -29,7 +29,9 @@ public partial class MainWindow
             }));
             var menu = new ContextMenu(); var add = new MenuItem { Header = "♡ Ajouter la sélection aux favoris" };
             add.Click += (_, _) => { if (list.SelectedItem is Track t) AddTrackFavorite(t); };
-            menu.Items.Add(add); list.ContextMenu = menu;
+            menu.Items.Add(add);
+            menu.Items.Add(MusicSearchMenu(() => list.SelectedItem is Track t ? (t.ArtistName, t.Title) : ("", "")));
+            list.ContextMenu = menu;
             list.PreviewMouseRightButtonDown += (_, e) => {
                 DependencyObject? node = e.OriginalSource as DependencyObject;
                 while (node != null && node is not ListBoxItem) node = node is Visual ? VisualTreeHelper.GetParent(node) : null;
@@ -103,7 +105,7 @@ public partial class MainWindow
         if (!playing) TogglePlay(this, new RoutedEventArgs());
         else { retryAt = DateTime.UtcNow; CheckAudio(); UpdateConnection("Nouvelle connexion au direct…"); }
     }
-    void ApplyEffectiveVolume() => audio?.SetVolume(muted ? 0 : Volume.Value * sleepGain);
+    void ApplyEffectiveVolume() => audio?.SetVolume(muted ? 0 : Volume.Value * sleepGain * fadeGain);
     void TickBetaFeatures()
     {
         RetryNow.Visibility = retryAt.HasValue ? Visibility.Visible : Visibility.Collapsed;
@@ -143,7 +145,7 @@ public partial class MainWindow
         SetSleep(0); Volume.Value = preferences.Volume; Pin.IsChecked = false; ApplyDesign(preferences.Design); ChangeMode(0); ConfigureAutomaticUpdateTimer();
         Left = SystemParameters.WorkArea.Left + (SystemParameters.WorkArea.Width - Width) / 2;
         Top = SystemParameters.WorkArea.Top + Math.Max(0, (SystemParameters.WorkArea.Height - ActualHeight) / 2);
-        SavePreferences(); UpdateFavoritesList(); SyncFavoriteButtons(); ShowInlineNotice("Réglages réinitialisés. Vos favoris sont conservés.");
+        RefreshLiveFeatures(); SavePreferences(); UpdateFavoritesList(); SyncFavoriteButtons(); ShowInlineNotice("Réglages réinitialisés. Vos favoris sont conservés.");
     }
     bool ExecuteMediaCommand(int command)
     {

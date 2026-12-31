@@ -8,7 +8,7 @@ L’application officielle pour écouter **Radio IN en direct**, consulter les d
 
 | Plateforme | Version et disponibilité |
 | --- | --- |
-| **Windows** | **1.0 stable** disponible — installateur ou version portable |
+| **Windows** | **1.1 stable** disponible — installateur ou version portable |
 | **Android** | **Bêta 1.3.1 Android** disponible — APK universel (Android 8+) |
 
 ### Android — Bêta 1.3.1
@@ -20,20 +20,29 @@ L’application officielle pour écouter **Radio IN en direct**, consulter les d
 
 Android Auto avec direct, file des titres à venir, favoris, demandes de titres, ajout aux favoris, commandes vocales et messages de reconnexion. L’application propose aussi la reprise après perte réseau, l’économie de données pour les pochettes, la gestion des interruptions audio et un widget d’accueil. Installation hors Google Play, compatible Android 8.0 ou supérieur sur appareils 32 et 64 bits. Android Auto nécessite Android 9 ou supérieur.
 
-### Windows — 1.0
+### Windows — 1.1
 
-- **[Télécharger l’installateur Windows (.exe)](https://github.com/Inmouved/Radio-IN/releases/download/windows-v2.0.0/RadioIN-1.0-Setup.exe)**
-- **[Télécharger la version portable (.zip)](https://github.com/Inmouved/Radio-IN/releases/download/windows-v2.0.0/RadioIN-1.0-Windows.zip)**
-- **[Lire les notes de la version 1.0](https://github.com/Inmouved/Radio-IN/releases/tag/windows-v2.0.0)**
+- **[Télécharger l’installateur Windows (.exe)](https://github.com/Inmouved/Radio-IN/releases/download/windows-v2.1.0/RadioIN-1.1-Setup.exe)**
+- **[Télécharger la version portable (.zip)](https://github.com/Inmouved/Radio-IN/releases/download/windows-v2.1.0/RadioIN-1.1-Windows.zip)**
+- **[Lire les notes de la version 1.1](https://github.com/Inmouved/Radio-IN/releases/tag/windows-v2.1.0)**
 - **[Consulter le code source Windows](windows/README.md)**
 
 **Configuration requise :** Windows 10 ou 11, 64 bits, avec .NET Framework 4.8 ou supérieur et une connexion Internet. Le moteur audio est inclus : VLC n’a pas besoin d’être installé.
 
 ## Fonctionnalités Windows
 
+### Partager son écoute sur Discord
+
+Le partage est **désactivé par défaut**. Ouvrez Discord sur le PC, autorisez le partage d’activité et lancez la lecture. Dans **⋯ → Paramètres → Discord**, choisissez **RADIO IN uniquement** ou **RADIO IN, titre, artiste et pochette**.
+
+Le mode détaillé affiche aussi le nom de l’album ou « 🔴 En direct sur Radio IN » si le nom manque ou reprend le titre. Vos amis peuvent ouvrir le direct avec le bouton **Écouter Radio IN**. L’activité disparaît à l’arrêt de la lecture.
+
 ### Écouter et retrouver les titres
 
 - Écoute du direct avec le titre, l’artiste et la pochette du morceau.
+- Progression et temps restant quand la durée est connue, avec le prochain titre annoncé en modes Compact et Large. Ces deux options se règlent dans **Paramètres → Apparence**.
+- Alerte facultative lorsqu’un favori apparaît dans la file, à activer dans **Paramètres → Notifications**.
+- Recherche du morceau sur Spotify, YouTube Music ou Deezer depuis **⋯** ou par clic droit dans le catalogue et les dernières diffusions.
 - Derniers titres diffusés par la station et historique personnel avec filtre de session, jusqu’à 1 000 écoutes conservées et recherche par titre, artiste ou date.
 - File **À venir** : pochettes, artistes, demandes auditeur et horaires estimés, actualisés toutes les 15 secondes.
 - Accès à **À venir** depuis le menu **⋯** et directement depuis les modes Compact et Large.
@@ -64,6 +73,8 @@ Le lecteur propose également des transitions douces, des titres défilants, une
 
 ### Garder le contrôle de l’écoute
 
+- Pochette, titre, artiste et commandes de lecture dans le panneau multimédia Windows.
+- Fondu au démarrage et à l’arrêt du direct. Le fondu et le panneau Windows se règlent dans **Paramètres → Écoute**.
 - Réglage du volume à la position choisie dans la barre et bouton **Son/Muet**, avec conservation du volume.
 - Indicateur de connexion : arrêté, chargement, connexion stable, muet ou reconnexion.
 - Minuterie de sommeil personnalisable de **1 à 1 440 minutes**.
@@ -80,7 +91,7 @@ Les demandes dépendent du catalogue et des règles de la radio. Une demande acc
 ### Avec l’installateur
 
 1. Fermez l’ancienne version de Radio IN si elle est ouverte.
-2. Téléchargez **RadioIN-1.0-Setup.exe**.
+2. Téléchargez **RadioIN-1.1-Setup.exe**.
 3. Lancez le fichier et suivez l’assistant.
 4. Ouvrez Radio IN depuis le menu Démarrer ou le raccourci choisi.
 
@@ -88,7 +99,7 @@ L’installation concerne votre compte Windows et ne demande pas de droits admin
 
 ### En version portable
 
-1. Téléchargez **RadioIN-1.0-Windows.zip**.
+1. Téléchargez **RadioIN-1.1-Windows.zip**.
 2. Extrayez **tout le contenu** dans un dossier accessible en écriture.
 3. Lancez **RadioIN.exe** depuis ce dossier.
 
@@ -98,7 +109,7 @@ Pour télécharger l’application, choisissez les fichiers joints à la release
 
 ## Mettre à jour
 
-Dans la version 1.0, ouvrez **⋯ → Paramètres → Mises à jour**. Depuis la Bêta 1.4.1, ouvrez **⋯ → Mises à jour → Rechercher une mise à jour**.
+Depuis la version 1.0, ouvrez **⋯ → Paramètres → Mises à jour**. Depuis la Bêta 1.4.1, ouvrez **⋯ → Mises à jour → Rechercher une mise à jour**.
 
 La vérification au démarrage est activée par défaut et peut être désactivée. Le téléchargement laisse la radio jouer ; l’application vérifie le fichier avant de proposer son installation.
 
